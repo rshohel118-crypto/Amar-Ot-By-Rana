@@ -402,13 +402,13 @@ window.gout=async()=>{
 const base=window.render;
 window.render=function(){
   base();
-  if(tab!=='data'&&tab!=='home')return;
+  if(tab!=='set')return;
   const h=user
     ?'<div class="card"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'+(user.photoURL?'<img src="'+esc(user.photoURL)+'" alt="" referrerpolicy="no-referrer" width="54" height="54" style="border-radius:50%">':'<span style="font-size:42px">👤</span>')+'<div style="min-width:0;overflow-wrap:anywhere"><b>'+esc(user.displayName||'')+'</b><div class="mu">'+esc(user.email||'')+'</div></div></div><div class="mu">ডেটা আপনার অ্যাকাউন্টে অটো সেভ হচ্ছে।</div><button class="btn" style="margin:10px 0 0;background:#d93025" onclick="gout()">সাইন-আউট</button></div>'
     :'<div class="card"><button class="btn" style="margin:0 0 8px;background:#1a56db" onclick="gin()">Google দিয়ে সাইন-ইন করুন</button><div class="mu">সাইন-ইন করলে ডেটা অনলাইনে সেভ থাকবে। অ্যাপের পরিচালক ডেটাবেসের তথ্য দেখতে পারেন।</div></div>';
   document.getElementById('m').insertAdjacentHTML('afterbegin',h);
 };
-onAuthStateChanged(auth,u=>{user=u;if(stop){stop();stop=null}SY.ok=0;if(u)link();else sy('off');if(tab==='home'||tab==='data')render()});
+onAuthStateChanged(auth,u=>{user=u;if(stop){stop();stop=null}SY.ok=0;if(u)link();else sy('off');if(tab==='set')render()});
 </script>
 </body>
 </html>
