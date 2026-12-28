@@ -357,6 +357,22 @@ function tip(){var a=t('tips');toast('💡 '+a[Math.floor(Math.random()*a.length
 function toast(x,u){var e=document.getElementById('ts');e.innerHTML=x+(u?' <button onclick="un(0);hideT()" style="margin-left:8px;border:0;border-radius:10px;padding:6px 10px;background:#17b868;color:#fff;font-weight:700">↩ '+t('restore')+'</button>':'');e.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(hideT,u?7000:2500)}
 render();syncInit();
 </script>
+<script>
+(function(){
+var base=render;
+render=function(){base();var m=document.getElementById('m'),h='';
+if(tab==='home'){var a=[],n=new Date(),td=new Date(n.getFullYear(),n.getMonth(),n.getDate()),i,miss=[],keys=Object.keys(D.ent).sort();
+if(!D.ent[ds(td)]&&td.getDay()!==5)a.push('📝 আজকের এন্ট্রি এখনো দেননি।');
+for(i=1;i<=7;i++){var d=new Date(td.getFullYear(),td.getMonth(),td.getDate()-i),k=ds(d);if(d.getDay()!==5&&!D.ent[k]&&keys.length&&k>keys[0])miss.push(dmy(k))}
+if(miss.length)a.push('⚠️ গত ৭ দিনে বাদ পড়েছে: '+miss.join(', '));
+var pd=new Date(td.getFullYear(),td.getMonth(),D.set.payday);if(pd<td)pd=new Date(td.getFullYear(),td.getMonth()+1,D.set.payday);var l=Math.round((pd-td)/864e5);
+if(l<=3)a.push(l?'💵 বেতন আসতে '+l+' দিন বাকি।':'💵 আজ বেতনের দিন।');
+if(a.length)h='<div class="card" style="border-left:5px solid #f6b93b"><b>🔔 নোটিফিকেশন</b>'+a.map(function(x){return '<div style="margin-top:6px">'+x+'</div>'}).join('')+'</div>'}
+if(tab==='set'){var s=ds(new Date()).replace(/-/g,'');h='<div class="card"><b>🔔 প্রতিদিনের রিমাইন্ডার</b><div class="mu">রাত ৯টায় Google Calendar থেকে নোটিফিকেশন আসবে। একবার Save করলেই হবে।</div><a class="btn" style="display:block;text-align:center;text-decoration:none;margin:10px 0 0" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Amar OT: আজকের এন্ট্রি দিন')+'&details='+encodeURIComponent(location.origin+location.pathname)+'&dates='+s+'T210000/'+s+'T211500&ctz=Asia/Dhaka&recur=RRULE:FREQ%3DDAILY">রিমাইন্ডার চালু করুন</a></div>'}
+if(h)m.insertAdjacentHTML('afterbegin',h)};
+render();
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
