@@ -354,5 +354,58 @@ function tip(){var a=t('tips');toast('💡 '+a[Math.floor(Math.random()*a.length
 function toast(x,u){var e=document.getElementById('ts');e.innerHTML=x+(u?' <button onclick="un(0);hideT()" style="margin-left:8px;border:0;border-radius:10px;padding:6px 10px;background:#17b868;color:#fff;font-weight:700">↩ '+t('restore')+'</button>':'');e.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(hideT,u?7000:2500)}
 render();syncInit();
 </script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDocFromServer,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyClhLnWn_saZLC71d67_X6NlgdufIh7_wM",authDomain:"amar-ot-by-rana.firebaseapp.com",projectId:"amar-ot-by-rana",storageBucket:"amar-ot-by-rana.firebasestorage.app",messagingSenderId:"789750998607",appId:"1:789750998607:web:de2c5efdb70e82c91e2c3a"});
+const auth=getAuth(app),fs=getFirestore(app);
+const OK='amarot_owner';
+let user=null,stop=null,retry=null;
+const owner=()=>localStorage.getItem(OK)||'';
+function wipe(){localStorage.removeItem('amarot');localStorage.removeItem('amarot_mirror');localStorage.removeItem(OK);location.reload()}
+async function link(){
+  const u=user;if(!u)return;
+  clearTimeout(retry);
+  if(owner()&&owner()!==u.uid){localStorage.setItem('amarot_prev_'+owner(),localStorage.getItem('amarot')||'');wipe();return}
+  sy('sync');
+  const ref=doc(fs,'users',u.uid);
+  try{
+    const sn=await getDocFromServer(ref);
+    if(user!==u)return;
+    const r=sn.exists()?sn.data():null;
+    SY.ref={set:o=>setDoc(ref,o)};
+    if(r&&!owner()){
+      const ent=D.ent,abs=D.abs;
+      adopt(r);
+      D.ent=Object.assign({},ent,D.ent);D.abs=Object.assign({},abs,D.abs);
+      if(Object.keys(ent).length){D.ts=Date.now()}
+      wr();
+    }else if(r&&r.ts>(D.ts||0)){adopt(r)}
+    localStorage.setItem(OK,u.uid);
+    SY.ok=1;
+    if(!r||r.ts<(D.ts||0))await push();else sy('ok');
+    stop=onSnapshot(ref,s=>{const n=s.exists()?s.data():null;if(n&&!s.metadata.hasPendingWrites&&n.ts>(D.ts||0))adopt(n)},()=>sy('err'));
+    render();
+  }catch(e){sy('err');retry=setTimeout(link,15000)}
+}
+window.gin=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>toast('সাইন-ইন হয়নি: '+e.code));
+window.gout=async()=>{
+  if(!SY.ok){toast('সিঙ্ক শেষ হয়নি, ইন্টারনেট চালু রেখে আবার চেষ্টা করুন');return}
+  await Promise.race([push(),new Promise(r=>setTimeout(r,8000))]);
+  if(SY.st!=='ok'){toast('সিঙ্ক শেষ হয়নি, ইন্টারনেট চালু রেখে আবার চেষ্টা করুন');return}
+  if(stop)stop();SY.ok=0;await signOut(auth);wipe();
+};
+const base=window.render;
+window.render=function(){
+  base();
+  if(tab!=='data'&&!(tab==='home'&&!user))return;
+  const h=user
+    ?'<div class="card"><b>👤 '+esc(user.email||'')+'</b><div class="mu">ডেটা আপনার অ্যাকাউন্টে অটো সেভ হচ্ছে।</div><button class="btn" style="margin:10px 0 0;background:#d93025" onclick="gout()">সাইন-আউট</button></div>'
+    :'<div class="card"><button class="btn" style="margin:0 0 8px;background:#1a56db" onclick="gin()">Google দিয়ে সাইন-ইন করুন</button><div class="mu">সাইন-ইন করলে ডেটা অনলাইনে সেভ থাকবে। অ্যাপের পরিচালক ডেটাবেসের তথ্য দেখতে পারেন।</div></div>';
+  document.getElementById('m').insertAdjacentHTML('afterbegin',h);
+};
+onAuthStateChanged(auth,u=>{user=u;if(stop){stop();stop=null}SY.ok=0;if(u)link();else sy('off');if(tab==='home'||tab==='data')render()});
+</script>
 </body>
 </html>
