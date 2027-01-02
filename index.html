@@ -424,7 +424,23 @@ window.render=function(){
     :'<div class="card"><button class="btn" style="margin:0 0 8px;background:#1a56db" onclick="gin()">Google দিয়ে সাইন-ইন করুন</button><div class="mu">সাইন-ইন করলে ডেটা অনলাইনে সেভ থাকবে। অ্যাপের পরিচালক ডেটাবেসের তথ্য দেখতে পারেন।</div></div>';
   document.getElementById('m').insertAdjacentHTML('afterbegin',h);
 };
-onAuthStateChanged(auth,u=>{user=u;if(stop){stop();stop=null}SY.ok=0;if(u)link();else sy('off');if(tab==='set')render()});
+const AL='amarot_allowed';
+function gate(open,msg,out){const g=document.getElementById('gate');g.style.display=open?'none':'flex';document.getElementById('gmsg').textContent=msg||'';document.getElementById('gbtn').style.display=out?'none':'';document.getElementById('gsw').style.display=out?'':'none'}
+window.gswitch=()=>signOut(auth);
+async function check(u){
+  const cached=localStorage.getItem(AL)===u.uid;
+  if(cached){gate(true);link()}else gate(false,'অনুমতি যাচাই হচ্ছে…',true);
+  try{
+    const sn=await getDocFromServer(doc(fs,'allowed',(u.email||'').toLowerCase()));
+    if(user!==u)return;
+    if(sn.exists()){localStorage.setItem(AL,u.uid);gate(true);if(!cached)link();return}
+    localStorage.removeItem(AL);clearTimeout(retry);if(stop){stop();stop=null}SY.ok=0;
+    gate(false,u.email+' — এই Gmail-এর অনুমতি নেই। অ্যাপের পরিচালকের সাথে যোগাযোগ করুন।',true);
+  }catch(e){if(!cached&&user===u){gate(false,'যাচাই করা যায়নি। ইন্টারনেট চালু করে আবার খুলুন।',true)}}
+}
+onAuthStateChanged(auth,u=>{user=u;clearTimeout(retry);if(stop){stop();stop=null}SY.ok=0;if(u)check(u);else{sy('off');gate(false)}if(tab==='set')render()});
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#07663c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center"><h2 style="margin:0">🔒 Amar OT</h2><div>শুধু অনুমোদিত ব্যবহারকারীদের জন্য</div><div id="gmsg">অপেক্ষা করুন…</div><button class="btn" id="gbtn" style="background:#1a56db" onclick="window.gin&&gin()">Google দিয়ে সাইন-ইন করুন</button><button class="btn" id="gsw" style="display:none;background:#555" onclick="window.gswitch&&gswitch()">অন্য Gmail ব্যবহার করুন</button></div>
 </body>
 </html>
